@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advanced Todo List</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Background gradient animation */
+      @keyframes gradient {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+      body {
+        background: linear-gradient(-45deg, #667eea, #764ba2, #ff6a00, #ff3cac);
+        background-size: 400% 400%;
+        animation: gradient 12s ease infinite;
+      }
+
+      /* Task animations */
+      .task-enter {
+        opacity: 0;
+        transform: translateY(-20px);
+        animation: slideIn 0.4s forwards ease-in-out;
+      }
+      @keyframes slideIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .task-exit {
+        animation: bounceOut 0.5s forwards ease-in-out;
+      }
+      @keyframes bounceOut {
+        20% {
+          transform: scale(1.1);
+        }
+        50% {
+          transform: scale(0.9);
+          opacity: 0.7;
+        }
+        100% {
+          transform: scale(0);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-6">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <h1 class="text-3xl font-extrabold text-center mb-6 text-gray-800">
+        📋 Todo List
+      </h1>
+
+      <!-- Counters -->
+      <div class="flex justify-between text-sm font-medium mb-4">
+        <span id="pendingCount" class="text-yellow-600">Pending: 0</span>
+        <span id="completedCount" class="text-green-600">Completed: 0</span>
+      </div>
+
+      <!-- Input + Button -->
+      <div class="flex gap-2 mb-4">
+        <input
+          id="taskInput"
+          type="text"
+          placeholder="Enter a new task..."
+          class="flex-1 p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        />
+        <button
+          onclick="addTask()"
+          class="px-4 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition"
+        >
+          Add
+        </button>
+      </div>
+
+      <!-- Task List -->
+      <ul id="taskList" class="space-y-3"></ul>
+    </div>
+
+    <script>
+      const taskInput = document.getElementById("taskInput");
+      const taskList = document.getElementById("taskList");
+      const pendingCount = document.getElementById("pendingCount");
+      const completedCount = document.getElementById("completedCount");
+
+      let tasks = [];
+
+      // Update counters
+      function updateCounters() {
+        const completed = tasks.filter((t) => t.completed).length;
+        const pending = tasks.length - completed;
+        pendingCount.textContent = `Pending: ${pending}`;
+        completedCount.textContent = `Completed: ${completed}`;
+      }
+
+      // Add task
+      function addTask() {
+        const taskText = taskInput.value.trim();
+        if (taskText === "") return;
+
+        const task = {
+          text: taskText,
+          date: new Date().toLocaleString(),
+          completed: false,
+        };
+
+        tasks.push(task);
+        renderTask(task);
+        taskInput.value = "";
+        updateCounters();
+      }
+
+      // Render task
+      function renderTask(task) {
+        const li = document.createElement("li");
+        li.className =
+          "task-enter flex justify-between items-center bg-gray-100 p-3 rounded-lg shadow";
+
+        li.innerHTML = `
+        <div class="flex flex-col flex-1">
+          <span class="task-text text-gray-700">${task.text}</span>
+          <span class="text-xs text-gray-400">${task.date}</span>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="toggleTask(this)" class="px-2 py-1 bg-green-500 text-white rounded hover:bg-green-600 transition">✔</button>
+          <button onclick="deleteTask(this)" class="px-2 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition">✖</button>
+        </div>
+      `;
+
+        taskList.appendChild(li);
+      }
+
+      // Toggle task status
+      function toggleTask(button) {
+        const li = button.closest("li");
+        const textEl = li.querySelector(".task-text");
+        const index = Array.from(taskList.children).indexOf(li);
+
+        tasks[index].completed = !tasks[index].completed;
+        textEl.classList.toggle("line-through");
+        textEl.classList.toggle("text-gray-400");
+
+        updateCounters();
+      }
+
+      // Delete task
+      function deleteTask(button) {
+        const li = button.closest("li");
+        const index = Array.from(taskList.children).indexOf(li);
+
+        tasks.splice(index, 1);
+        li.classList.add("task-exit");
+        li.addEventListener("animationend", () => li.remove());
+        updateCounters();
+      }
+
+      // Enter key support
+      taskInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") addTask();
+      });
+    </script>
+  </body>
+</html>
